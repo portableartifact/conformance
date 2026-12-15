@@ -1,6 +1,8 @@
 # Conformance suite
 
-This suite tests a home, a client or a host against the [Portable Artifact specification](../docs/specification/0.2/index.mdx), version 0.2. Version 0.2 is a proposal.
+This suite tests a home, a client or a host against the [Portable Artifact specification](https://portableartifact.org/specification/0.2), version 0.2. Version 0.2 of the specification is a proposal. The specification is at [portableartifact.org](https://portableartifact.org), and its source is in the repository [`portableartifact/spec`](https://github.com/portableartifact/spec).
+
+The reference home is in the repository [`portableartifact/reference-home`](https://github.com/portableartifact/reference-home). It is an example of a home, and its tests use this suite.
 
 ## Prevent damage to your computer and your data
 
@@ -17,12 +19,19 @@ If a home has a public address, the suite sends no request to an address of a pr
 
 ## Install the suite
 
-You must have Node.js 22 or a subsequent version. You must also have the full repository, because some commands read the folder `docs/`.
+You must have Node.js 22 or a subsequent version.
 
 ```bash
-git clone https://github.com/portableartifact/spec
-cd spec/conformance
+git clone https://github.com/portableartifact/conformance
+cd conformance
 npm ci
+```
+
+To test the reference home, put a copy of each of the two repositories in the same folder. The reference home then finds the suite in `../conformance`. You can also put the path of the suite in the variable `PA_CONFORMANCE_DIR`. See the README of the reference home.
+
+```bash
+git clone https://github.com/portableartifact/conformance
+git clone https://github.com/portableartifact/reference-home
 ```
 
 Then select the command for your product:
@@ -50,7 +59,7 @@ Each test of a home has one of four results:
 
 **A report with no `fail` is not a proof of conformance, and it is not a certificate.** It shows what the suite saw in one run.
 
-The page [Conformance](../docs/specification/0.2/conformance.mdx) lists the requirements. Each requirement has an identifier, for example `H-012`, and a label:
+The page [Conformance](https://portableartifact.org/specification/0.2/conformance) lists the requirements. Each requirement has an identifier, for example `H-012`, and a label:
 
 - **tested**: the suite can see the behavior from outside the product.
 - **attested**: the suite cannot fully see the behavior. You must give a statement that your product obeys the requirement.
@@ -61,7 +70,7 @@ Each requirement with the label "tested" has a test or a scenario. You must exam
 node bin/pa-conformance.mjs requirements
 ```
 
-The same page tells [what you can tell people](../docs/specification/0.2/conformance.mdx#what-you-can-tell-people) about your result.
+The same page tells [what you can tell people](https://portableartifact.org/specification/0.2/conformance#what-you-can-tell-people) about your result.
 
 ## Test a home
 
@@ -95,7 +104,7 @@ Select one of these procedures:
 |---|---|
 | A person signs in | Give no option, or use `--sign-in manual`. The suite shows an address. Open it in a browser on the same computer and sign in. |
 | An access token | Put the token in the variable `PA_CONFORMANCE_TOKEN`. The tests of the sign-in are then `skip`. The option `--sign-in none` has the same effect when there is no token. |
-| A program signs in | Use `--sign-in-driver <file>`. The JavaScript file exports `async function signIn({ authorizeUrl, user })`. This function does the steps of a person and gives the address to which the home redirects. See [the file of the reference home](../reference-home/scripts/conformance-sign-in.mjs). |
+| A program signs in | Use `--sign-in-driver <file>`. The JavaScript file exports `async function signIn({ authorizeUrl, user })`. This function does the steps of a person and gives the address to which the home redirects. See [the file of the reference home](https://github.com/portableartifact/reference-home/blob/main/scripts/conformance-sign-in.mjs). |
 
 If a person signs in, stay at the computer during the run. The suite shows an address for user `a` before the tests, and also one for user `b` if you use `--sign-in-b`. During the tests, it shows two or three more addresses for user `a`, because some tests examine tokens with different scopes. You have 5 minutes for each sign-in. Some tests must sign in many times. They run only with `--sign-in-driver`.
 
@@ -257,7 +266,7 @@ This command only shows the result. Use the command `home` to compare the result
 
 ## Fixtures
 
-The folder `fixtures/` has small artifacts for each kind. In `valid/`, the files obey the [validity checks](../docs/specification/0.2/kinds.mdx#validity-checks). In `invalid/`, the files do not obey the check in the name of the folder. You can use these files in your tests. The file `fixtures/index.json` describes each case.
+The folder `fixtures/` has small artifacts for each kind. In `valid/`, the files obey the [validity checks](https://portableartifact.org/specification/0.2/kinds#validity-checks). In `invalid/`, the files do not obey the check in the name of the folder. You can use these files in your tests. The file `fixtures/index.json` describes each case.
 
 ```bash
 node bin/pa-conformance.mjs fixtures --list
@@ -267,7 +276,7 @@ A program makes these files from `lib/fixtures.mjs`. Do not edit them. After a c
 
 ## Add a test
 
-You must have the full repository for these steps. Write a test from the published pages, and not from the behavior of one home.
+Write a test from the published pages, and not from the behavior of one home.
 
 1. Add the test to the file of its area in `tests/home/`. The other tests in the file show the form.
 2. Give the test a name that starts with `home/` and the area.
@@ -290,7 +299,30 @@ You must have the full repository for these steps. Write a test from the publish
 
 A scenario for a client is in `test-home/scenarios/`. It must have a test in `selftest/test-home.test.mjs`.
 
-If the published schemas change, run `node bin/pa-conformance.mjs schemas --write`.
+## The data of the specification
+
+The folder `spec-data/` has a copy of the data that the site of the specification publishes:
+
+| File | Address |
+|---|---|
+| `spec-data/schemas/<name>.schema.json` | `https://portableartifact.org/schemas/0.2/<name>.schema.json` |
+| `spec-data/schemas/tools/<tool>.<input or output>.json` | `https://portableartifact.org/schemas/0.2/tools/<tool>.<input or output>.json` |
+| `spec-data/requirements.json` | `https://portableartifact.org/conformance/requirements.json` |
+| `spec-data/client.json` | `https://portableartifact.org/conformance/client.json` |
+
+The suite and its tests read only this copy. They do not download it. Do not edit the copy. To download it again, run this command:
+
+```bash
+npm run spec-data
+```
+
+This command compares the copy with the site, and gives a failure if they are different:
+
+```bash
+npm run spec-data -- --check
+```
+
+After a change of `spec-data/requirements.json`, also run `node bin/pa-conformance.mjs requirements --write`.
 
 ## Layout
 
@@ -303,7 +335,14 @@ If the published schemas change, run `node bin/pa-conformance.mjs schemas --writ
 | `lib/` | The shared code: HTTP, MCP, OAuth, bundles, the browser and the reports. |
 | `lib/requirement-rules.json` | The connection between the rules and the tests. |
 | `lib/requirements.json` | The requirement identifiers of each test. A program writes this file. |
-| `schemas/` | A copy of the published schemas. |
+| `spec-data/` | A copy of the published schemas, the list of the requirements and the client document. |
+| `scripts/spec-data.mjs` | The program of `npm run spec-data`. |
 | `selftest/` | The tests of the suite. |
 
-The license is Apache 2.0.
+## Security problems
+
+Do not report a security problem in a public issue. Report it in private through GitHub: open the tab **Security** of the repository [`portableartifact/conformance`](https://github.com/portableartifact/conformance/security), and then click `Report a vulnerability`.
+
+## License
+
+The license is Apache 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

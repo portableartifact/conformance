@@ -2,11 +2,11 @@
 // Copyright 2026 Portable Artifact contributors
 
 // Tests of lib/bundle.mjs: the small tools, the zip writer and reader, the bundle reader and the bundles for
-// the import tests. A second zip library opens what the writer makes, and the schemas of the repository
+// the import tests. A second zip library opens what the writer makes, and the published schemas (spec-data/schemas/)
 // examine manifest.json and history.json.
 
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import zlib from 'node:zlib';
 import Ajv2020 from 'ajv/dist/2020.js';
@@ -156,10 +156,8 @@ test('a bundle of each valid fixture is correct, and a bundle of each invalid on
   }
 });
 
-test('manifest.json and history.json of a correct bundle agree with the published schemas', (t) => {
-  const own = new URL('../schemas/', import.meta.url);
-  const folder = existsSync(new URL('descriptor.schema.json', own)) ? own : new URL('../../docs/schemas/0.2/', import.meta.url);
-  if (!existsSync(new URL('descriptor.schema.json', folder))) return t.skip('The schemas are not in this copy of the suite.');
+test('manifest.json and history.json of a correct bundle agree with the published schemas', () => {
+  const folder = new URL('../spec-data/schemas/', import.meta.url);
   const ajv = new Ajv2020({ strict: false, formats: { 'date-time': /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?Z$/ } });
   const load = (name) => JSON.parse(readFileSync(new URL(name, folder), 'utf8'));
   const descriptor = ajv.compile(load('descriptor.schema.json'));

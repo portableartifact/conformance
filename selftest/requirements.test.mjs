@@ -2,11 +2,12 @@
 // Copyright 2026 Portable Artifact contributors
 
 // Tests of the maps from the tests and the scenarios to the requirement identifiers of the page "Conformance":
-// lib/requirements.json and test-home/scenarios/requirements.json. The page and the list of the requirements are not
-// a part of this folder. A copy of the suite without them skips the tests that read them.
+// lib/requirements.json and test-home/scenarios/requirements.json. The tests compare the maps with
+// spec-data/requirements.json, the copy of https://portableartifact.org/conformance/requirements.json. The site makes
+// that list from the tables of the page https://portableartifact.org/specification/0.2/conformance.
 
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readdirSync } from 'node:fs';
 import { after, before, describe, test } from 'node:test';
 
 import { buildRequirementMaps, readRequirementSources, syncRequirementMaps } from '../lib/requirement-map.mjs';
@@ -14,21 +15,24 @@ import { clearTests, loadRequirements, registeredTests } from '../lib/runner.mjs
 import { REQUIREMENTS } from '../test-home/scenarios/ids.mjs';
 import { SCENARIOS } from '../test-home/scenarios/index.mjs';
 
-const PAGE = new URL('../../docs/specification/0.2/conformance.mdx', import.meta.url);
 const TESTS = new URL('../tests/home/', import.meta.url);
 
-let page = null;
-try { page = readFileSync(PAGE, 'utf8'); } catch (error) { if (error.code !== 'ENOENT') throw error; }
 const sources = await readRequirementSources();
-const skipPage = page === null ? 'docs/specification/0.2/conformance.mdx is not there' : false;
-const skipList = sources === null ? 'docs/conformance/requirements.json is not there' : false;
+assert.ok(sources !== null, 'spec-data/requirements.json is there. Run "npm run spec-data".');
 
-/** The tables of the page: identifier -> label. */
+/** The role of the requirements of each prefix of the identifier. */
+const ROLES = { H: 'home', C: 'client', D: 'host', R: 'runtime' };
+
+/** The published list: identifier -> label. */
 function labels() {
   const out = new Map();
-  for (const [, id, rest] of page.matchAll(/^\|\s*([HCDR]-\d{2,3})\s*\|(.*)\|\s*$/gm)) {
-    assert.ok(!out.has(id), `${id} is there one time`);
-    out.set(id, rest.split('|').at(-1).trim());
+  for (const row of sources.published) {
+    assert.match(String(row.id), /^[HCDR]-\d{2,3}$/, `${row.id} is an identifier`);
+    assert.ok(!out.has(row.id), `${row.id} is there one time`);
+    assert.equal(row.role, ROLES[row.id[0]], `${row.id} has the role of its prefix`);
+    assert.ok(typeof row.text === 'string' && row.text.trim() !== '', `${row.id} has a text`);
+    assert.match(String(row.section), /^\/specification\/0\.2(\/[a-z0-9_-]+)*(#[a-z0-9_-]+)?$/, `${row.id} has the address of its section`);
+    out.set(row.id, row.label);
   }
   return out;
 }
@@ -44,7 +48,7 @@ describe('the requirement maps', () => {
     const loaded = await loadRequirements();
     assert.deepEqual(loaded.warnings, []);
     ({ map } = loaded);
-    if (sources !== null) built = buildRequirementMaps({ ...sources, tests: names, scenarios: SCENARIOS.map(item => item.name) });
+    built = buildRequirementMaps({ ...sources, tests: names, scenarios: SCENARIOS.map(item => item.name) });
   });
   after(() => clearTests());
 
@@ -54,26 +58,26 @@ describe('the requirement maps', () => {
     assert.deepEqual(Object.keys(REQUIREMENTS).sort(), SCENARIOS.map(item => item.name).sort());
   });
 
-  test('the page has a table with a label for each requirement', { skip: skipPage }, () => {
+  test('the published list has a label for each requirement', () => {
     const found = labels();
     assert.ok(found.size > 100, `${found.size} requirements`);
     assert.deepEqual([...found].filter(([, label]) => label !== 'tested' && label !== 'attested'), []);
   });
 
-  test('each identifier, also those of the client scenarios, is on the page', { skip: skipPage }, () => {
+  test('each identifier, also those of the client scenarios, is in the published list', () => {
     const found = labels();
     const wrong = [...map, ...Object.entries(REQUIREMENTS)].flatMap(([name, ids]) => ids.filter(id => !found.has(id)).map(id => `${name}: ${id}`));
     assert.deepEqual(wrong, []);
   });
 
-  test('each rule of lib/requirement-rules.json is a published requirement, and the two maps are up to date', { skip: skipList }, async () => {
+  test('each rule of lib/requirement-rules.json is a published requirement, and the two maps are up to date', async () => {
     assert.deepEqual(built.problems, []);
     assert.deepEqual(await syncRequirementMaps(built), [], 'Run "pa-conformance requirements --write".');
   });
 
   // The page gives the label. A requirement with no test or scenario cannot have the label "tested" in a release, so
   // this test prints each one. It does not fail: the page is not a part of the suite.
-  test('the requirements with the label "tested" that have no test and no scenario', { skip: skipList }, t => {
+  test('the requirements with the label "tested" that have no test and no scenario', t => {
     for (const row of built.uncovered.filter(item => item.label === 'tested')) t.diagnostic(`${row.id} has the label "tested" and no test or scenario: ${row.text}`);
   });
 });

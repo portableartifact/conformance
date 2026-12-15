@@ -31,6 +31,7 @@ import {
 import { withProbeSettings } from '../lib/chrome.mjs';
 import { createSession, isKnownNeed, loadFixtureIndex, NEEDS, SessionError, usableAddress, WIRE_VERSIONS } from '../lib/session.mjs';
 import { pagesOf, pageText } from '../lib/pages.mjs';
+import { SITE } from '../lib/spec-data.mjs';
 
 const SUITE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOME_TESTS_DIR = path.join(SUITE_ROOT, 'tests', 'home');
@@ -52,10 +53,10 @@ Usage:
                                              --chrome on the same computer listens there.
   pa-conformance requirements [--check | --write]
                                              List the requirements of the conformance page that have no test. --write:
-                                             make the maps of the suite again from docs/conformance/requirements.json.
+                                             make the maps of the suite again from spec-data/requirements.json.
                                              --check: compare them.
-  pa-conformance schemas [--check | --write] List the published schemas that the suite uses. --check: compare them with
-                                             docs/schemas/ of the repository. --write: copy them again.
+  pa-conformance schemas [--check | --write] List the published schemas that the suite uses. --check: compare
+                                             spec-data/ with ${SITE}. --write: download it again.
   pa-conformance test-home [options]         Start the test home, for the tests of a client.
 
 Options of "home" (and of "probe" with an origin):
@@ -638,27 +639,30 @@ async function commandSchemas(argv, io) {
   const { values, positionals } = parseOptions(argv, { check: 'flag', write: 'flag', help: 'flag' });
   if (values.help) { io.stdout.write(USAGE); return 0; }
   if (positionals.length > 0 || (values.check && values.write)) throw new UsageError('"schemas" takes one of --check and --write, or nothing.');
-  const { checkSchemas, schemaFiles, writeSchemas } = await import('../lib/schemas.mjs');
+  const { schemaFiles } = await import('../lib/schemas.mjs');
   if (!values.check && !values.write) {
     const names = await schemaFiles();
     io.stdout.write(`${names.map(name => oneLine(name)).join('\n')}\n${names.length} schemas.\n`);
     return 0;
   }
+  const { compareSpecData, downloadSpecData, writeSpecData } = await import('../lib/spec-data.mjs');
+  let want;
   try {
-    if (values.write) {
-      const written = await writeSchemas();
-      io.stdout.write(`${written.files.length} schemas are in ${written.dir}. ${written.changed.length} changed, ${written.removed.length} removed.\n`);
-      return 0;
-    }
-    const problems = await checkSchemas();
-    if (problems.length === 0) { io.stdout.write('The schemas of the suite are the same as those of the repository.\n'); return 0; }
-    io.stdout.write(`${problems.map(item => `${item.problem.padEnd(10)} ${oneLine(item.file)}`).join('\n')}\nThe schemas of the suite are not those of the repository. Run "pa-conformance schemas --write" to copy them again.\n`);
-    return 1;
+    want = await downloadSpecData();
   } catch (error) {
-    if (error?.code !== 'NO_SOURCE') throw error;
+    if (error?.code !== 'DOWNLOAD') throw error;
     io.stderr.write(`${oneLine(error.message)}\n`);
     return 2;
   }
+  if (values.write) {
+    const written = await writeSpecData(want);
+    io.stdout.write(`${written.files.length} files are in ${written.dir}. ${written.changed.length} changed, ${written.removed.length} removed.\n`);
+    return 0;
+  }
+  const problems = await compareSpecData(want);
+  if (problems.length === 0) { io.stdout.write(`The files of spec-data/ are the same as those of ${SITE}.\n`); return 0; }
+  io.stdout.write(`${problems.map(item => `${item.problem.padEnd(10)} ${oneLine(item.file)}`).join('\n')}\nspec-data/ is not the same as ${SITE}. Run "npm run spec-data" to download it again.\n`);
+  return 1;
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -672,7 +676,7 @@ async function commandRequirements(argv, io) {
   const { buildRequirementMaps, readRequirementSources, syncRequirementMaps } = await import('../lib/requirement-map.mjs');
   const sources = await readRequirementSources();
   if (sources === null) {
-    io.stderr.write('docs/conformance/requirements.json of the repository is not there, so the command cannot find the identifiers.\n');
+    io.stderr.write('spec-data/requirements.json is not there, so the command cannot find the identifiers. Run "npm run spec-data".\n');
     return 2;
   }
   const loaded = await loadTestFiles(await testsFolder(undefined));

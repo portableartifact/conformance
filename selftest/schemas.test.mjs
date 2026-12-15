@@ -4,23 +4,13 @@
 // Tests of lib/schemas.mjs: the copy of the published schemas, and the validation of results.
 
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import os from 'node:os';
 import path from 'node:path';
-import { after, test } from 'node:test';
+import { test } from 'node:test';
 
 import {
-  checkSchemas, compareDeclaredSchema, documentSchema, DOCUMENTS, schemaFiles, SCHEMAS_DIR, SCHEMAS_SOURCE, toolNames, toolSchema,
-  validateDocument, validateToolInput, validateToolResult, writeSchemas,
+  compareDeclaredSchema, documentSchema, DOCUMENTS, schemaFiles, SCHEMAS_DIR, toolNames, toolSchema,
+  validateDocument, validateToolInput, validateToolResult,
 } from '../lib/schemas.mjs';
-
-const temporary = [];
-after(async () => { for (const folder of temporary) await rm(folder, { recursive: true, force: true }); });
-async function tempDir() {
-  const folder = await mkdtemp(path.join(os.tmpdir(), 'pa-conformance-schemas-'));
-  temporary.push(folder);
-  return folder;
-}
 
 const SHA = 'a'.repeat(64);
 const descriptor = (extra = {}) => ({
@@ -31,29 +21,9 @@ const descriptor = (extra = {}) => ({
 });
 const ERROR = { error: { code: 'not_found', message: 'No such artifact.' } };
 
-const inRepository = await stat(SCHEMAS_SOURCE).then(() => true, () => false);
-
-test('the copy of the suite is the same as the published schemas of the repository', { skip: inRepository ? false : 'docs/schemas is not in this copy of the suite' }, async () => {
-  assert.deepEqual(await checkSchemas(), [], 'run "node bin/pa-conformance.mjs schemas --write"');
-});
-
-test('checkSchemas finds each difference, and writeSchemas repairs it', async () => {
-  const source = await tempDir();
-  const dir = path.join(await tempDir(), 'schemas');
-  await cp(SCHEMAS_DIR, source, { recursive: true });
-  await assert.rejects(checkSchemas({ source: path.join(source, 'nothing'), dir }), { code: 'NO_SOURCE' });
-  const first = await writeSchemas({ source, dir });
-  assert.equal(first.changed.length, first.files.length);
-  assert.deepEqual(await schemaFiles(dir), await schemaFiles(source));
-  await writeFile(path.join(dir, 'home.schema.json'), '{}');
-  await writeFile(path.join(dir, 'tools', 'extra.json'), '{}');
-  await rm(path.join(dir, 'tools', 'artifact_edit.input.json'));
-  assert.deepEqual(await checkSchemas({ source, dir }), [
-    { file: 'home.schema.json', problem: 'different' }, { file: 'tools/artifact_edit.input.json', problem: 'missing' }, { file: 'tools/extra.json', problem: 'extra' },
-  ]);
-  const again = await writeSchemas({ source, dir });
-  assert.deepEqual([again.changed.length, again.removed], [2, ['tools/extra.json']]);
-  assert.deepEqual(await checkSchemas({ source, dir }), []);
+test('the suite reads its schemas from spec-data/schemas/', async () => {
+  assert.equal(path.relative(path.resolve(import.meta.dirname, '..'), SCHEMAS_DIR), path.join('spec-data', 'schemas'));
+  assert.equal((await schemaFiles()).length, DOCUMENTS.length + 2 * (await toolNames()).length);
 });
 
 test('each tool of the specification has an input and an output schema, and each one works', async () => {

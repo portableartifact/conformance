@@ -389,7 +389,7 @@ async function documentProblem() {
 // The client document names this address, with no port. A program uses a free port in place of it.
 const NAMED_REDIRECT = 'http://127.0.0.1/callback';
 const ANY_PORT = 53917;
-// "client_name" of the published client document (docs/conformance/client.json).
+// "client_name" of the published client document (https://portableartifact.org/conformance/client.json, copied to spec-data/client.json).
 const CLIENT_NAME = 'Portable Artifact conformance client';
 
 defineTest({

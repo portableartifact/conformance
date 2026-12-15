@@ -10,7 +10,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash, randomBytes } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 
@@ -737,8 +737,8 @@ test('no report has a token of the run or of a test', async () => {
   assert.ok(!/\bat-[0-9a-f]{12}/.test(text) && !/code-[0-9a-f]{8}/.test(text));
 });
 
-const PUBLISHED_CLIENT = new URL('../../docs/conformance/client.json', import.meta.url);
-test('the suite reads the published client document that the repository has', { skip: existsSync(PUBLISHED_CLIENT) ? false : 'docs/conformance/client.json is not there' }, () => {
+const PUBLISHED_CLIENT = new URL('../spec-data/client.json', import.meta.url);
+test('the suite reads the published client document, the copy in spec-data/', () => {
   const published = JSON.parse(readFileSync(PUBLISHED_CLIENT, 'utf8'));
   assert.equal(published.client_id, DEFAULT_CLIENT_ID);
   assert.ok(published.redirect_uris.includes('http://127.0.0.1/callback'), 'the address of the tests of signin.mjs');

@@ -1,0 +1,10 @@
+Portable Artifact conformance suite
+Copyright 2026 Portable Artifact contributors
+
+This product is licensed under the Apache License, Version 2.0. See the file LICENSE.
+
+The files in spec-data/ are copies of data that https://portableartifact.org publishes for the
+Portable Artifact specification. Their source is in https://github.com/portableartifact/spec.
+The schemas in spec-data/schemas/ are licensed under the Apache License, Version 2.0.
+spec-data/requirements.json and spec-data/client.json are made from the specification, which is
+licensed under the Community Specification License 1.0 (see the spec repository).

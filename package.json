@@ -4,6 +4,14 @@
   "private": true,
   "description": "Conformance tests for homes of the Portable Artifact protocol, and a test home for clients.",
   "license": "Apache-2.0",
+  "homepage": "https://portableartifact.org",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/portableartifact/conformance.git"
+  },
+  "bugs": {
+    "url": "https://github.com/portableartifact/conformance/issues"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -13,7 +21,8 @@
   },
   "scripts": {
     "selftest": "node --test \"selftest/**/*.test.mjs\"",
-    "test": "node --test \"selftest/**/*.test.mjs\""
+    "test": "node --test \"selftest/**/*.test.mjs\"",
+    "spec-data": "node scripts/spec-data.mjs"
   },
   "dependencies": {
     "ajv": "^8.17.1",

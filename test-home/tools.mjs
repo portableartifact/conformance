@@ -71,13 +71,10 @@ const TITLES = {
   artifact_storage_write: ['Write stored page data', 'For the host code of a client only. Writes data that a page stores.'],
 };
 
-// The published input schema of a tool, when a copy is on this computer. The suite keeps a copy of the
-// published schemas; the repository has them in docs/schemas. Without a copy, the test home declares a small
-// schema of its own, and says so in what it prints.
+// The published input schema of a tool, from the copy of the published schemas in spec-data/schemas/.
+// Without a copy, the test home declares a small schema of its own, and says so in what it prints.
 const SCHEMA_FOLDERS = [
-  join(HERE, '..', 'schemas', '0.2', 'tools'),
-  join(HERE, '..', 'schemas', 'tools'),
-  join(HERE, '..', '..', 'docs', 'schemas', '0.2', 'tools'),
+  join(HERE, '..', 'spec-data', 'schemas', 'tools'),
 ];
 
 const schemaCache = new Map();

@@ -1113,7 +1113,7 @@ test('the published input schema of each tool is in the tool list', async () => 
 test('the home metadata and the results of an unchanged scenario agree with the published schemas', async () => {
   const { default: Ajv2020 } = await import('ajv/dist/2020.js');
   const ajv = new Ajv2020({ strict: false, validateFormats: false });
-  const folder = fileURLToPath(new URL('../schemas/', import.meta.url));
+  const folder = fileURLToPath(new URL('../spec-data/schemas/', import.meta.url));
   ajv.addSchema(JSON.parse(readFileSync(join(folder, 'descriptor.schema.json'), 'utf8')));
   const home = ajv.compile(JSON.parse(readFileSync(join(folder, 'home.schema.json'), 'utf8')));
   const compiled = new Map();
