@@ -80,12 +80,13 @@ The same page tells [what you can tell people](https://portableartifact.org/spec
 - Set a high limit for the uploads that no call used. A run makes more than 100 uploads, and does not use many of them.
 - Make the links of the home expire after 30 seconds. The suite does not wait more than 45 seconds for a link to expire.
 
-To run more tests, add these items to the home. The report gives `skip` for the tests that do not have their item.
+To run more tests, add these items to the home. If the home does not have an item, the tests that use it give `skip` or do not examine the cases that use the item. For example, if the home does not have the custom kind `com.example/storyboard`, the test `home/kinds/check/k-slides-2` does not examine the custom case and can give `pass`. The report does not show a note for these cases.
 
 | Item of the home | Tests that use it |
 |---|---|
 | The custom kind `com.example/motion`, with the base `page` and the format `text/html` | Custom kinds with a base |
 | The custom kind `com.example/ledger`, with the base `sheet` and the format `text/csv` | Custom kinds with a base |
+| The custom kind `com.example/storyboard`, with the base `slides` and the format `text/html` | Custom kinds with a base |
 | The custom kind `com.example/whiteboard`, with the format `application/json` and no base | Custom kinds with no base |
 | One or more hosts in `fetch_hosts` | The change `fetch` |
 | An artifact that has `edit_files` set to `false`. Give it with `--artifact <id>`. | The limits of such an artifact |

@@ -48,7 +48,7 @@
     },
     {
       "section": "/specification/0.2/architecture#sessions",
-      "text": "The home sends status `405` for a request to the MCP endpoint with a method other than `POST`.",
+      "text": "The home sends status `405` for a request to the MCP endpoint with a method other than `POST`, apart from a browser `OPTIONS` request.",
       "id": "H-006",
       "tests": [
         "home/mcp/get-405",
@@ -1377,7 +1377,7 @@
       ]
     },
     {
-      "section": "/specification/0.2/bundle#historyjson",
+      "section": "/specification/0.2/bundle#the-files-of-a-bundle",
       "text": "In an exported bundle, the last record of `history.json` is the record of the version in `manifest.json`.",
       "id": "H-180",
       "tests": [
@@ -1385,7 +1385,7 @@
       ]
     },
     {
-      "section": "/specification/0.2/bundle#historyjson",
+      "section": "/specification/0.2/bundle#the-files-of-a-bundle",
       "text": "In an exported bundle, `updated` in `manifest.json` is equal to `created` in the last record.",
       "id": "H-181",
       "tests": [
@@ -2731,7 +2731,7 @@
       ]
     },
     {
-      "section": "/specification/0.2/runtime#modelgenerate",
+      "section": "/specification/0.2/runtime#model",
       "text": "The host sends no request to an address in the schema of a model request.",
       "id": "R-026",
       "also_scenarios": [
@@ -2740,7 +2740,7 @@
       "key": "schemaAddress"
     },
     {
-      "section": "/specification/0.2/runtime#modelgenerate",
+      "section": "/specification/0.2/runtime#model",
       "text": "The host accepts a schema only if each `$ref` and each `$dynamicRef` starts with `#`.",
       "id": "R-027",
       "scenarios": [
@@ -2814,7 +2814,7 @@
       ]
     },
     {
-      "section": "/specification/0.2/runtime#storagelist",
+      "section": "/specification/0.2/runtime#storage",
       "text": "The home puts the keys of a list in the sequence of their UTF-16 code units.",
       "id": "R-051",
       "tests": [
