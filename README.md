@@ -340,6 +340,10 @@ After a change of `spec-data/requirements.json`, also run `node bin/pa-conforman
 | `scripts/spec-data.mjs` | The program of `npm run spec-data`. |
 | `selftest/` | The tests of the suite. |
 
+## Ask a question
+
+Ask a question about the protocol in the [Discussions of the specification](https://github.com/portableartifact/spec/discussions). Report a problem in the suite as an [issue](https://github.com/portableartifact/conformance/issues).
+
 ## Security problems
 
 Do not report a security problem in a public issue. Report it in private through GitHub: open the tab **Security** of the repository [`portableartifact/conformance`](https://github.com/portableartifact/conformance/security), and then click `Report a vulnerability`.
